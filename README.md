@@ -126,6 +126,27 @@ The storefront lands in `apps/storefront/`.
 
 These two are all you need to boot. Optional variables cover analytics, error tracking, the wholesale portal, transactional emails, and SEO — see the [Environment Variables reference](https://spreecommerce.org/docs/developer/storefront/nextjs/environment-variables), or copy `.env.example`, which lists them all with inline comments.
 
+### Dokploy: internal API connection
+
+When the storefront and Rails share a Docker network, set this environment
+variable on the storefront at runtime:
+
+```env
+SPREE_INTERNAL_API_URL=http://YOUR_BACKEND_SERVICE:3000
+```
+
+Use the Swarm service name, not a container ID or `localhost`. Both services must
+share a network; Dokploy normally attaches them to `dokploy-network`. Keep
+`SPREE_API_URL` pointing at the public API URL. The internal override applies to
+server-side SDK calls, including product lookups, store settings and checkout.
+It does not change public image URLs or Next's allowed image hosts. Keep Rails'
+`SPREE_HOST` set to the public backend hostname (for example `api.example.com`)
+so absolute URLs returned by Rails remain reachable from browsers.
+
+Do not pass the internal address as a Docker build argument: the build may run
+outside the application's network. Set it in the deployed service's environment
+and redeploy the storefront. An unset or blank value keeps the existing behavior.
+
 ### Development
 
 ```bash

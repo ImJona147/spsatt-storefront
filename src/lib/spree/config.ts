@@ -12,9 +12,12 @@ let _wholesaleClient: Client | null = null;
  * If not called, the client will auto-initialize from SPREE_API_URL and SPREE_PUBLISHABLE_KEY env vars.
  */
 export function initSpreeNext(config: SpreeNextConfig): void {
-  _config = config;
+  _config = {
+    ...config,
+    baseUrl: process.env.SPREE_INTERNAL_API_URL?.trim() || config.baseUrl,
+  };
   _client = createClient({
-    baseUrl: config.baseUrl,
+    baseUrl: _config.baseUrl,
     publishableKey: config.publishableKey,
   });
 }
